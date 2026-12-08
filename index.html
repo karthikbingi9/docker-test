@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docker Task List</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; font: 16px system-ui, sans-serif; background: #eef2f7; color: #172033; }
+    main { width: min(100%, 420px); background: white; padding: 28px; border-radius: 16px; box-shadow: 0 12px 40px #17203315; }
+    h1 { margin: 8px 0; font-size: 28px; }
+    p { color: #596579; }
+    form, li { display: flex; align-items: center; gap: 10px; }
+    input[type=text] { min-width: 0; flex: 1; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
+    button { border: 0; border-radius: 8px; padding: 12px; background: #2563eb; color: white; cursor: pointer; font: inherit; }
+    ul { padding: 0; list-style: none; }
+    li { padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+    li span { flex: 1; overflow-wrap: anywhere; }
+    li button { background: #fee2e2; color: #991b1b; padding: 6px 10px; }
+    .done { text-decoration: line-through; color: #64748b; }
+    small { color: #166534; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <small>NODE.JS + DOCKER</small>
+    <h1>My Task List</h1>
+    <p>Add tasks and track your progress.</p>
+    <form id="form">
+      <input id="task" type="text" placeholder="Enter a task" aria-label="New task" maxlength="120" required>
+      <button type="submit">Add</button>
+    </form>
+    <ul id="list"></ul>
+    <p id="count" aria-live="polite"></p>
+  </main>
+  <script>
+    const form = document.querySelector('#form');
+    const input = document.querySelector('#task');
+    const list = document.querySelector('#list');
+    const count = document.querySelector('#count');
+    let tasks = JSON.parse(localStorage.getItem('docker-tasks') || '[]');
+
+    function render() {
+      list.replaceChildren();
+      tasks.forEach((task, i) => {
+        const li = document.createElement('li');
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.checked = task.done;
+        check.setAttribute('aria-label', 'Complete ' + task.text);
+        check.onchange = () => { task.done = check.checked; render(); };
+        const label = document.createElement('span');
+        label.textContent = task.text;
+        label.className = task.done ? 'done' : '';
+        const remove = document.createElement('button');
+        remove.textContent = 'Delete';
+        remove.onclick = () => { tasks.splice(i, 1); render(); };
+        li.append(check, label, remove);
+        list.append(li);
+      });
+      count.textContent = tasks.filter(t => t.done).length + ' / ' + tasks.length + ' completed';
+      localStorage.setItem('docker-tasks', JSON.stringify(tasks));
+    }
+
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (!input.value.trim()) return;
+      tasks.push({ text: input.value.trim(), done: false });
+      input.value = '';
+      render();
+    };
+    render();
+  </script>
+</body>
+</html>
